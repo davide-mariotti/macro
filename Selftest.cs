@@ -41,9 +41,15 @@ namespace MacroApp
 
             // 2. random times stay inside their range, and do vary
             var r = new Runner(doc.macros[0], null, 0, false);
-            int lo = int.MaxValue, hi = 0;
-            for (int i = 0; i < 2000; i++) { int v = r.Pick(new List<int> { 50, 90 }); lo = Math.Min(lo, v); hi = Math.Max(hi, v); }
-            Check(lo == 50 && hi == 90, "random range 50-90 drew " + lo + "-" + hi);
+            int lo = int.MaxValue, hi = 0, middle = 0, edges = 0;
+            for (int i = 0; i < 5000; i++)
+            {
+                int v = r.Pick(new List<int> { 50, 90 });
+                lo = Math.Min(lo, v); hi = Math.Max(hi, v);
+                if (v >= 65 && v <= 75) middle++; else if (v <= 55 || v >= 85) edges++;
+            }
+            Check(lo >= 50 && hi <= 90 && lo <= 54 && hi >= 86, "random range 50-90 drew " + lo + "-" + hi);
+            Check(middle > edges * 2, "bell-shaped: " + middle + " near 70, " + edges + " near the edges");
             Check(r.Pick(new List<int> { 90, 50 }) >= 50 && r.Pick(new List<int> { 70 }) == 70 && r.Pick(null) == 0, "reversed, single and missing ranges");
 
             // 3. timing: 10 laps of a 20-40 ms wait last 200-400 ms (plus the 1 ms between laps)

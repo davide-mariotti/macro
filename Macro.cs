@@ -558,11 +558,14 @@ namespace MacroApp
 
         bool Wait(int ms) { return !stop.WaitOne(ms); }
 
+        // Bell-shaped, not flat: the average of two draws. Like a person, it lands near the middle most of the time
+        // and only now and then near the edges, never outside them.
         internal int Pick(List<int> r)
         {
             if (r == null || r.Count == 0) return 0;
             int a = Math.Max(0, Math.Min(MaxMs, r[0])), b = Math.Max(0, Math.Min(MaxMs, r.Count > 1 ? r[1] : r[0]));
-            return a <= b ? rnd.Next(a, b + 1) : rnd.Next(b, a + 1);
+            if (a > b) { int t = a; a = b; b = t; }
+            return a + (int)Math.Round((rnd.NextDouble() + rnd.NextDouble()) / 2 * (b - a));
         }
 
         bool Do(StepDef s)

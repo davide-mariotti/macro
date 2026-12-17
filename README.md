@@ -24,7 +24,7 @@
 ### What it does
 
 - Plays sequences of keys, clicks, wheel notches, pointer moves and waits as real input (`SendInput` with scan codes), so games that read the keyboard directly get them too.
-- Every wait and every key press has a minimum and a maximum. Each run picks a new time inside the range: no two runs are alike to the millisecond.
+- Every wait and every key press has a minimum and a maximum. Each run picks a new time inside the range, more often near the middle and now and then near the edges, like a hand: no two runs are alike to the millisecond.
 - **Randomize** turns every exact time of a macro into a range of ±N% around it, in one click. Handy after recording.
 - Starts a macro with a key, a combination (Ctrl+Alt+F1) or a mouse button: right, wheel click, side buttons 4 and 5. It can swallow the trigger, so the game never sees it.
 - Four ways to run: once, N times, while you hold the trigger, on and off.
@@ -94,7 +94,7 @@ If Macro took a few thousand clicks off your hands, you can [buy me a coffee on 
 ### Cosa fa
 
 - Riproduce sequenze di tasti, clic, scatti della rotella, spostamenti del puntatore e attese come input vero (`SendInput` con gli scan code), quindi arrivano anche ai giochi che leggono la tastiera direttamente.
-- Ogni attesa e ogni pressione ha un minimo e un massimo. A ogni giro sceglie un tempo nuovo dentro l'intervallo: due giri non sono mai uguali al millisecondo.
+- Ogni attesa e ogni pressione ha un minimo e un massimo. A ogni giro sceglie un tempo nuovo dentro l'intervallo, più spesso verso il centro e ogni tanto vicino ai bordi, come una mano vera: due giri non sono mai uguali al millisecondo.
 - **Rendi casuali** trasforma ogni tempo esatto di una macro in un intervallo del ±N% attorno, con un clic. Comodo dopo una registrazione.
 - Fa partire una macro con un tasto, una combinazione (Ctrl+Alt+F1) o un tasto del mouse: destro, clic della rotella, laterali 4 e 5. Può bloccare il tasto di avvio, così il gioco non lo vede.
 - Quattro modi di girare: una volta, N volte, finché tieni premuto, accendi e spegni.
