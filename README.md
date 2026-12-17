@@ -57,8 +57,9 @@
 1. **New macro**, give it a name.
 2. Add steps: **Key** (then press the key you want), **Mouse**, **Wait**, **Move**. Or press **Record**, do the sequence by hand in the game, press **Stop recording**.
 3. Set the times: two numbers per step, the shortest and the longest. Equal numbers mean a fixed time.
-4. Click **Trigger** and press the key or the mouse button that starts it. Pick how it runs.
-5. **Try it** plays the macro 3 seconds later, time enough to switch window.
+4. Click **Trigger** and press the key or the mouse button that starts it. Pick how it runs. Leave **Swallow the trigger** on and the game only gets the macro's keys, never the one that started it.
+5. For a game, write its exe in **Only in this program** (`Wow.exe`). Leave it empty and the macro works everywhere.
+6. **Try it** plays the macro 3 seconds later, time enough to switch window.
 
 Closing the window keeps Macro in the tray: that's where the macros keep working. Double-click the tray icon to open it again, right-click for *Macros on*, *Stop all* and *Exit*.
 
@@ -66,6 +67,7 @@ Closing the window keeps Macro in the tray: that's where the macros keep working
 
 - Two low-level hooks (`WH_KEYBOARD_LL`, `WH_MOUSE_LL`) watch keyboard and mouse on a thread of their own, so the pointer never lags even when the window is busy.
 - When a trigger matches (key and modifiers, exactly), the macro plays on its own thread. Waits use a 1 ms timer resolution (`timeBeginPeriod`), and each range is drawn again every time.
+- A macro tied to a program checks which window is in front (`GetForegroundWindow`, then the exe of its process) when the trigger arrives and every 50 ms while it plays. Wrong program: the trigger goes through untouched, or the macro stops and lets go of what it held.
 - Every event Macro sends carries a stamp in `dwExtraInfo`: the hooks let it through, so a macro can never start itself or another one.
 - The window is a page packed inside the exe, shown by WebView2. It owns the macros: it cleans every file it reads and saves the whole file after each change, written aside and swapped in, so a crash can't leave half a file. A file that can't be read is set aside as `macros.json.broken-<date>`, never overwritten.
 
@@ -78,7 +80,7 @@ build.bat
 test.bat
 ```
 
-`build.bat` gives you `Macro.exe` and `Macro-portable.zip`. `test.bat` checks the engine through the real Windows hooks: reading the file, random ranges, timing, triggers, the emergency key, capture and recording (it presses F13-F15 and mouse button 4, harmless keys). The window in `ui\` is plain HTML, CSS and JavaScript, and goes inside the exe with WebView2 from `lib\` (BSD, license in [lib/WebView2-LICENSE.txt](lib/WebView2-LICENSE.txt)). Icons come from `icon/make-icons.py`, with [Lucide](https://lucide.dev) glyphs.
+`build.bat` gives you `Macro.exe` and `Macro-portable.zip`. `test.bat` checks the engine through the real Windows hooks: reading the file, random ranges, timing, triggers, programs in front, the emergency key, capture and recording (it presses F13-F15 and mouse button 4, harmless keys). The window in `ui\` is plain HTML, CSS and JavaScript, and goes inside the exe with WebView2 from `lib\` (BSD, license in [lib/WebView2-LICENSE.txt](lib/WebView2-LICENSE.txt)). Icons come from `icon/make-icons.py`, with [Lucide](https://lucide.dev) glyphs.
 
 ### Support
 
@@ -128,8 +130,9 @@ If Macro took a few thousand clicks off your hands, you can [buy me a coffee on 
 1. **Nuova macro**, dalle un nome.
 2. Aggiungi i passi: **Tasto** (poi premi il tasto che vuoi), **Mouse**, **Attesa**, **Sposta**. Oppure premi **Registra**, fai la sequenza a mano nel gioco, premi **Ferma registrazione**.
 3. Imposta i tempi: due numeri per passo, il più corto e il più lungo. Due numeri uguali vogliono dire un tempo fisso.
-4. Clicca **Tasto di avvio** e premi il tasto o il tasto del mouse che la fa partire. Scegli come gira.
-5. **Prova** fa partire la macro dopo 3 secondi, il tempo di passare alla finestra giusta.
+4. Clicca **Tasto di avvio** e premi il tasto o il tasto del mouse che la fa partire. Scegli come gira. Con **Blocca il tasto di avvio** acceso al gioco arrivano solo i tasti della macro, mai quello che l'ha fatta partire.
+5. Per un gioco, scrivi il suo exe in **Solo in questo programma** (`Wow.exe`). Vuoto, la macro funziona ovunque.
+6. **Prova** fa partire la macro dopo 3 secondi, il tempo di passare alla finestra giusta.
 
 Chiudendo la finestra Macro resta nella tray: è da lì che le macro continuano a funzionare. Doppio clic sull'icona per riaprirla, tasto destro per *Macro attive*, *Ferma tutte* ed *Esci*.
 
@@ -137,6 +140,7 @@ Chiudendo la finestra Macro resta nella tray: è da lì che le macro continuano 
 
 - Due hook di basso livello (`WH_KEYBOARD_LL`, `WH_MOUSE_LL`) guardano tastiera e mouse su un thread tutto loro, così il puntatore non rallenta mai, anche con la finestra impegnata.
 - Quando un tasto di avvio combacia (tasto e modificatori, esatti), la macro gira su un thread suo. Le attese usano un timer da 1 ms (`timeBeginPeriod`) e ogni intervallo viene ripescato ogni volta.
+- Una macro legata a un programma controlla quale finestra è in primo piano (`GetForegroundWindow`, poi l'exe del suo processo) quando arriva il tasto di avvio e ogni 50 ms mentre gira. Programma sbagliato: il tasto passa come se niente fosse, oppure la macro si ferma e rilascia quello che teneva giù.
 - Ogni evento che Macro manda ha un timbro in `dwExtraInfo`: gli hook lo lasciano passare, quindi una macro non può far partire se stessa o un'altra.
 - La finestra è una pagina chiusa dentro l'exe, mostrata da WebView2. È lei che tiene le macro: pulisce ogni file che legge e salva tutto il file dopo ogni modifica, scritto a parte e poi sostituito, così un crash non lascia mezzo file. Un file illeggibile viene messo da parte come `macros.json.broken-<data>`, mai sovrascritto.
 
@@ -149,7 +153,7 @@ build.bat
 test.bat
 ```
 
-`build.bat` produce `Macro.exe` e `Macro-portable.zip`. `test.bat` controlla il motore attraverso gli hook veri di Windows: lettura del file, intervalli casuali, tempi, tasto di avvio, tasto di emergenza, cattura e registrazione (preme F13-F15 e il tasto 4 del mouse, tasti innocui). La finestra in `ui\` è HTML, CSS e JavaScript semplici, e finisce dentro l'exe con WebView2 da `lib\` (BSD, licenza in [lib/WebView2-LICENSE.txt](lib/WebView2-LICENSE.txt)). Le icone le genera `icon/make-icons.py`, con i glifi di [Lucide](https://lucide.dev).
+`build.bat` produce `Macro.exe` e `Macro-portable.zip`. `test.bat` controlla il motore attraverso gli hook veri di Windows: lettura del file, intervalli casuali, tempi, tasto di avvio, programma in primo piano, tasto di emergenza, cattura e registrazione (preme F13-F15 e il tasto 4 del mouse, tasti innocui). La finestra in `ui\` è HTML, CSS e JavaScript semplici, e finisce dentro l'exe con WebView2 da `lib\` (BSD, licenza in [lib/WebView2-LICENSE.txt](lib/WebView2-LICENSE.txt)). Le icone le genera `icon/make-icons.py`, con i glifi di [Lucide](https://lucide.dev).
 
 ### Supporto
 
