@@ -83,6 +83,28 @@ namespace MacroApp
             off = Last("running");
             Check(off != null && ((List<string>)off["ids"]).Count == 0, "the emergency key (F14) stops it too");
 
+            // 4b. tied to a program: only while that program is in front, and elsewhere the key is not swallowed
+            Check(Native.ProcessKey(@" C:\Games\WoW.EXE ") == "wow" && Native.ProcessKey("Notepad") == "notepad" && Native.ProcessKey(null) == "", "program names: path, case and .exe don't matter");
+            string front = Native.ForegroundProcess();
+            Check(front != "", "the program in front: " + front);
+            doc.macros[0].process = "not-a-program.exe";
+            Engine.SetDoc(doc);
+            lock (events) events.Clear();
+            Press(0x7C);
+            Check(Last("running") == null, "with another program in front, F13 starts nothing");
+            doc.macros[0].process = front + ".exe";
+            Engine.SetDoc(doc);
+            Press(0x7C);
+            on = Last("running");
+            Check(on != null && ((List<string>)on["ids"]).Contains("m1"), "with its program in front, F13 starts it");
+            doc.macros[0].process = "not-a-program";
+            Engine.SetDoc(doc);   // as if the window in front changed: it stops by itself
+            Thread.Sleep(200);
+            off = Last("running");
+            Check(off != null && ((List<string>)off["ids"]).Count == 0, "another program in front stops it");
+            doc.macros[0].process = null;
+            Engine.SetDoc(doc);
+
             // 5. picking a trigger: Shift + mouse button 4
             Engine.Capture("trigger");
             keybd_event(0xA0, 0, 0, UIntPtr.Zero); Thread.Sleep(30);

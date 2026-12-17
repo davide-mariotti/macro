@@ -49,6 +49,8 @@ const TEXT = {
       toggle: () => "Premi una volta e parte in loop. Premi di nuovo e si ferma, rilasciando quello che teneva giù.",
     },
     block: "Blocca il tasto di avvio", blockNote: "Il gioco o l'app non ricevono il tasto che fa partire la macro.",
+    process: "Solo in questo programma", processAny: "Ovunque",
+    processNote: "Il nome del file del programma, per esempio Wow.exe. Negli altri il tasto di avvio fa il suo lavoro di sempre, e se cambi finestra la macro si ferma.",
     stats: (n, t) => n ? `${n} ${n === 1 ? "passo" : "passi"} · ${t} a giro` : "Nessun passo",
     add: { key: "Tasto", mouse: "Mouse", delay: "Attesa", move: "Sposta" },
     record: "Registra", stopRec: "Ferma registrazione",
@@ -105,6 +107,8 @@ const TEXT = {
       toggle: () => "Press once and it loops. Press again and it stops, releasing whatever it held down.",
     },
     block: "Swallow the trigger", blockNote: "The game or app never gets the key that starts the macro.",
+    process: "Only in this program", processAny: "Anywhere",
+    processNote: "The program's file name, for example Wow.exe. Everywhere else the trigger does its usual job, and switching window stops the macro.",
     stats: (n, t) => n ? `${n} ${n === 1 ? "step" : "steps"} · ${t} per run` : "No steps",
     add: { key: "Key", mouse: "Mouse", delay: "Wait", move: "Move" },
     record: "Record", stopRec: "Stop recording",
@@ -179,6 +183,7 @@ function cleanMacro(m, folders) {
     mode: MODES.includes(m.mode) ? m.mode : "once",
     times: int(m.times, 1, 9999, 3),
     block: m.block !== false,
+    process: String(m.process || "").trim().slice(0, 100),
     steps: (Array.isArray(m.steps) ? m.steps : []).map(cleanStep).filter(Boolean).slice(0, 5000),
   };
 }
@@ -338,6 +343,9 @@ function renderEditor() {
           <div class="mode-row"><div class="seg" role="group">${MODES.map(k => `<button data-act="mode" data-v="${k}" class="${m.mode === k ? "on" : ""}" aria-pressed="${m.mode === k}">${icon(MODE_ICONS[k])}${esc(T.modes[k])}</button>`).join("")}</div>
             <label class="times"${m.mode === "repeat" ? "" : " hidden"}><input class="num" type="number" min="1" max="9999" data-f="times" value="${m.times}">${esc(T.times)}</label></div>
           <p class="note" id="modeNote">${esc(T.modeNotes[m.mode](m.times))}</p></div>
+        <label class="prop wide"><span class="label">${esc(T.process)}</span>
+          <input class="num text" data-f="process" value="${esc(m.process)}" placeholder="${esc(T.processAny)}" maxlength="100" spellcheck="false">
+          <span class="note">${esc(T.processNote)}</span></label>
         <label class="prop wide toggle-row"><input type="checkbox" class="switch" data-f="block"${m.block ? " checked" : ""}><span><b>${esc(T.block)}</b><span class="note">${esc(T.blockNote)}</span></span></label>
       </div>
     </section>
@@ -754,6 +762,10 @@ function field(el, done) {
       $("modeNote").textContent = T.modeNotes[m.mode](m.times);
       break;
     case "block": m.block = el.checked; break;
+    case "process":
+      m.process = el.value.slice(0, 100);
+      if (done) el.value = m.process = m.process.trim();
+      break;
   }
   save();
 }

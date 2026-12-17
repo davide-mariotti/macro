@@ -117,7 +117,7 @@ namespace MacroApp
     public class Trigger { public string type; public int vk; public string btn; public List<string> mods; }
     public class KeyDef { public int vk; }
     public class StepDef { public string type, action, button; public List<KeyDef> keys; public List<int> hold, ms; public int x, y, clicks; }
-    public class MacroDef { public string id, mode; public int times; public bool block = true; public Trigger trigger; public List<StepDef> steps; }
+    public class MacroDef { public string id, mode, process; public int times; public bool block = true; public Trigger trigger; public List<StepDef> steps; }
 
     // ── Windows: hooks and SendInput ─────────────────────────────────────────
 
@@ -148,8 +148,37 @@ namespace MacroApp
         [DllImport("user32.dll")] static extern uint MapVirtualKey(uint code, uint type);
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetKeyNameText(int lParam, StringBuilder name, int size);
         [DllImport("user32.dll")] static extern int GetSystemMetrics(int index);
+        [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint pid);
+        [DllImport("kernel32.dll")] static extern IntPtr OpenProcess(uint access, bool inherit, uint pid);
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern bool QueryFullProcessImageName(IntPtr h, int flags, StringBuilder name, ref int size);
+        [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
         [DllImport("winmm.dll")] public static extern uint timeBeginPeriod(uint ms);
         [DllImport("winmm.dll")] public static extern uint timeEndPeriod(uint ms);
+
+        // "wow" for C:\...\Wow.exe: how the macros file names a program, whatever the user typed
+        public static string ProcessKey(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return "";
+            s = s.Trim().ToLowerInvariant();
+            s = s.Substring(Math.Max(s.LastIndexOf('\\'), s.LastIndexOf('/')) + 1);
+            return s.EndsWith(".exe") ? s.Substring(0, s.Length - 4) : s;
+        }
+
+        // The program of the window in front, cheap enough to ask every few milliseconds. "" if Windows won't say.
+        public static string ForegroundProcess()
+        {
+            uint pid;
+            GetWindowThreadProcessId(GetForegroundWindow(), out pid);
+            IntPtr h = OpenProcess(0x1000, false, pid);   // PROCESS_QUERY_LIMITED_INFORMATION
+            if (h == IntPtr.Zero) return "";
+            try
+            {
+                var b = new StringBuilder(1024);
+                int n = b.Capacity;
+                return QueryFullProcessImageName(h, 0, b, ref n) ? ProcessKey(b.ToString(0, n)) : "";
+            }
+            finally { CloseHandle(h); }
+        }
 
         public static bool InWindow(IntPtr hwnd, IntPtr ours) { return hwnd != IntPtr.Zero && GetAncestor(hwnd, 2) == ours; }   // GA_ROOT
 
@@ -257,7 +286,7 @@ namespace MacroApp
             lock (Sync)
             {
                 macros = doc.macros ?? new List<MacroDef>();
-                foreach (var m in macros) if (m.steps == null) m.steps = new List<StepDef>();
+                foreach (var m in macros) { if (m.steps == null) m.steps = new List<StepDef>(); m.process = Native.ProcessKey(m.process); }
                 enabled = doc.settings == null || doc.settings.enabled;
                 stopKey = doc.settings == null ? null : doc.settings.stopKey;
                 if (!enabled) foreach (var r in running.Values) r.Stop();
@@ -442,7 +471,7 @@ namespace MacroApp
             }
             foreach (var m in macros)
             {
-                if (!Matches(m.trigger, id, mods)) continue;
+                if (!Matches(m.trigger, id, mods) || !InFront(m)) continue;   // elsewhere the key does its usual job
                 Runner r;
                 if (running.TryGetValue(m.id, out r)) { if (m.mode == "repeat" || m.mode == "toggle") r.Stop(); }   // press again: stop
                 else Begin(new Runner(m, m.mode == "hold" ? id : null, 0, false));
@@ -492,6 +521,9 @@ namespace MacroApp
                     if (held.Contains(vk) && "k" + vk != id) { on.Add(ModNames[g]); break; }
             return string.Join("+", on);
         }
+
+        // A macro tied to a program plays only while that program is the window in front.
+        internal static bool InFront(MacroDef m) { return string.IsNullOrEmpty(m.process) || m.process == Native.ForegroundProcess(); }
 
         static bool Matches(Trigger t, string id, string mods)
         {
@@ -556,7 +588,15 @@ namespace MacroApp
             }
         }
 
-        bool Wait(int ms) { return !stop.WaitOne(ms); }
+        // Tied to a program: switch window and the macro stops, even halfway through a long hold.
+        bool Wait(int ms)
+        {
+            if (string.IsNullOrEmpty(M.process)) return !stop.WaitOne(ms);
+            var sw = Stopwatch.StartNew();
+            for (long left = ms; left > 0; left = ms - sw.ElapsedMilliseconds)
+                if (stop.WaitOne((int)Math.Min(left, 50)) || !Engine.InFront(M)) return false;
+            return true;
+        }
 
         // Bell-shaped, not flat: the average of two draws. Like a person, it lands near the middle most of the time
         // and only now and then near the edges, never outside them.
@@ -570,7 +610,7 @@ namespace MacroApp
 
         bool Do(StepDef s)
         {
-            if (stop.WaitOne(0)) return false;
+            if (stop.WaitOne(0) || !Engine.InFront(M)) return false;
             switch (s.type)
             {
                 case "delay":

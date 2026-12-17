@@ -28,6 +28,7 @@
 - **Randomize** turns every exact time of a macro into a range of ±N% around it, in one click. Handy after recording.
 - Starts a macro with a key, a combination (Ctrl+Alt+F1) or a mouse button: right, wheel click, side buttons 4 and 5. It can swallow the trigger, so the game never sees it.
 - Four ways to run: once, N times, while you hold the trigger, on and off.
+- Can be tied to one program (`Wow.exe`): it starts only while that window is in front, and stops if you switch away. Everywhere else the trigger stays a normal key.
 - Records what you do in any other window and turns it into steps with the real timing. Clicks on Macro's own window are left out.
 - Key combos in a single step (Ctrl + C), or separate "hold down" and "release" steps.
 - Folders, drag and drop, search. Import and export a macro, a folder or everything as a readable JSON file; drop a file on the window to import it.
@@ -98,6 +99,7 @@ If Macro took a few thousand clicks off your hands, you can [buy me a coffee on 
 - **Rendi casuali** trasforma ogni tempo esatto di una macro in un intervallo del ±N% attorno, con un clic. Comodo dopo una registrazione.
 - Fa partire una macro con un tasto, una combinazione (Ctrl+Alt+F1) o un tasto del mouse: destro, clic della rotella, laterali 4 e 5. Può bloccare il tasto di avvio, così il gioco non lo vede.
 - Quattro modi di girare: una volta, N volte, finché tieni premuto, accendi e spegni.
+- Si può legare a un programma (`Wow.exe`): parte solo con quella finestra in primo piano e si ferma se cambi finestra. Altrove il tasto di avvio resta un tasto normale.
 - Registra quello che fai in qualsiasi altra finestra e lo trasforma in passi coi tempi veri. I clic sulla finestra di Macro restano fuori.
 - Combinazioni in un passo solo (Ctrl + C), oppure passi separati "tieni giù" e "rilascia".
 - Cartelle, trascinamento, ricerca. Import ed export di una macro, di una cartella o di tutto in un file JSON leggibile; trascini un file sulla finestra e lo importa.

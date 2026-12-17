@@ -79,6 +79,7 @@ option { background: var(--surface-2); color: var(--ink); }
 .num:hover { border-color: rgb(47 227 127 / 0.35); }
 .num:focus { border-color: var(--accent); }
 .num.sm { width: 4.1rem; padding: 0.3rem 0.45rem; font-size: 0.8rem; border-radius: 0.55rem; }
+.num.text { width: 100%; max-width: 22rem; padding: 0.5rem 0.8rem; text-align: left; }
 .inline { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--faint); font-size: 0.78rem; }
 
 .switch { appearance: none; position: relative; width: 2.6rem; height: 1.5rem; margin: 0; border-radius: 99px; background: #26302b; transition: background 0.25s; flex-shrink: 0; }
