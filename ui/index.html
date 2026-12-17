@@ -1,0 +1,29 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<title>Macro</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="glow" aria-hidden="true"></div>
+<header class="top">
+  <div class="brand"><span class="logo" id="logo"></span>Macro<span class="chip" id="version"></span></div>
+  <span class="spacer"></span>
+  <span class="pill" id="pill"></span>
+  <label class="master"><span id="masterText"></span><input type="checkbox" class="switch" id="master"></label>
+  <button class="icon-btn" id="settingsBtn" data-act="settings"></button>
+</header>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="editor" id="editor"></main>
+</div>
+<dialog id="settings"></dialog>
+<div class="toast" id="toast" role="status"></div>
+<input type="file" id="importFile" accept=".json,application/json" multiple hidden>
+<script src="icons.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
